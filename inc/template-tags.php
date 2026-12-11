@@ -59,6 +59,39 @@ function allotment_site_brand() {
 }
 
 /**
+ * Where the header's Log in button returns someone to after signing in.
+ *
+ * Always the member portal (an explicit return to the home page overrode the
+ * plugin's login_redirect). When the button is pressed on the portal itself,
+ * the portal's query string comes too: a link the portal emails, such as the
+ * one confirming a change of membership, carries what it is for there, and
+ * the bare portal address dropped it at sign-in, so the member landed on the
+ * portal with nothing left to confirm. The plugin's own Log In button keeps
+ * the query string the same way (allotment-manager #1449).
+ *
+ * @param WP_Post|null $portal The member portal page, if there is one.
+ * @return string
+ */
+function allotment_login_return_url( $portal ) {
+	$portal_url = $portal ? get_permalink( $portal ) : home_url( '/' );
+	if ( ! $portal || ! is_page( $portal->ID ) ) {
+		return $portal_url;
+	}
+
+	$args = [];
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- carried into a link, acted on nowhere here.
+	foreach ( $_GET as $key => $value ) {
+		// The plugin's "you have logged out" flag is not worth returning to.
+		if ( 'loggedout' === $key || ! is_string( $key ) || ! is_string( $value ) ) {
+			continue;
+		}
+		$args[ sanitize_key( $key ) ] = rawurlencode( sanitize_text_field( wp_unslash( $value ) ) );
+	}
+
+	return add_query_arg( $args, $portal_url );
+}
+
+/**
  * Resolve the hero image URL. Order:
  * 1. Customiser custom-header (admin chosen)
  * 2. Bundled default
