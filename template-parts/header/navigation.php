@@ -11,9 +11,11 @@ $portal     = get_page_by_path( 'member-portal' );
 $portal_url = $portal ? get_permalink( $portal ) : home_url( '/' );
 // Logged out: go to wp-login and return to the member portal afterwards (NOT
 // home — an explicit redirect_to=home was sending members to the homepage and
-// overriding the plugin's login_redirect filter). Logged in: link straight to
-// the portal (the button label becomes "Member Portal" below).
-$login_url = is_user_logged_in() ? $portal_url : wp_login_url( $portal_url );
+// overriding the plugin's login_redirect filter). On the portal itself the
+// return keeps the portal's query string, so an emailed link survives signing
+// in (allotment_login_return_url()). Logged in: link straight to the portal
+// (the button label becomes "Member Portal" below).
+$login_url = is_user_logged_in() ? $portal_url : wp_login_url( allotment_login_return_url( $portal ) );
 $is_logged_in = is_user_logged_in();
 $account_label = $is_logged_in
 	? __( 'Member Portal', 'allotment-theme' )
